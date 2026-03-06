@@ -1,0 +1,274 @@
+import turtle as t
+import random
+
+
+# -- Setup the Screen --
+screen = t.Screen()
+screen.title("Beach Cleanup")
+screen.bgcolor("lightblue")
+screen.setup(width=800, height=600)
+screen.tracer(0) # Disable automatic updates
+
+
+
+
+
+
+# making the ocean
+t.penup()
+t.goto(-420, -75)
+t.pendown()
+t.color("deepskyblue")
+t.begin_fill()
+for _ in range(2):
+   t.forward(850)
+   t.left(90)
+   t.forward(100)
+   t.left(90)
+t.end_fill()
+
+
+#make the sun
+t.penup()
+t.goto(250, 150)
+t.pendown()
+t.color("yellow")
+t.circle(15)
+
+
+#making the sun rays
+t.setheading(0) # Face right to start drawing rays
+for i in range(12):
+   t.penup()
+   t.goto(250, 200)
+   t.pendown()
+   t.pensize(3)
+   t.setheading(i * 30) # 360 degrees divided by 12 rays = 30 degrees apart
+   t.forward(70) # Length of the sun ray
+screen.update() # Manually update the screen after drawing the sun and rays
+
+
+t.setheading(0)
+#making the beach
+t.penup()
+t.goto(-420, -325)
+t.pendown()
+t.color("sandybrown")
+t.begin_fill()
+for _ in range(2):
+   t.forward(850)
+   t.left(90)
+   t.forward(250)
+   t.left(90)
+t.end_fill()
+
+
+
+
+#making the sun
+t.penup()
+t.goto(250, 150)
+t.pendown()
+t.color("yellow")
+t.begin_fill()
+t.circle(50)
+t.end_fill()
+
+
+#making clouds
+#draw sky clouds
+def sky_clouds(x,y,size):
+   t.penup()
+   t.color("white")
+
+
+   for i in range(20):
+       cloud_x = random.randint(-size, size) #tells computer to pick whole number at random (start,stop)
+       cloud_y = random.randint(-size, size) #based on the parameters
+   
+       t.goto(x + cloud_x, y + cloud_y) #moves it to random spot
+       t.begin_fill()
+       t.circle(random.randint(15, 20)) #random radius between 15 and 20 for the smoke puff
+       t.end_fill()
+
+
+#draw the clouds
+sky_clouds(-200,225,30)
+sky_clouds(-50,175,30)
+sky_clouds(-325,150,30)
+sky_clouds(120,175,30) #(x coordinate, y coordinate, size)
+
+
+
+
+def umbrella(x, y):
+   #resets everything
+   t.penup()
+   t.goto(x + 40, y)
+   t.setheading(90)
+   t.pendown()
+
+
+   # --- 1. Draw the Canopy ---
+   t.color("red")
+   t.begin_fill()
+   t.circle(40, 180) # Radius 40, Semi-circle 180
+   t.setheading(0)   # Face right to close the base
+   t.forward(80)     # This line goes from x-40 back to x+40
+   t.end_fill()
+
+
+   # --- 2. Draw the Pole ---
+   t.penup()
+   t.goto(x, y-5)      # Now 'x' is the perfect center!
+   t.pendown()
+   t.color("black")
+   t.pensize(10)
+   t.setheading(-90) # Face straight down
+   t.forward(50)
+
+
+# Call the function
+umbrella(-250, -100)
+umbrella(250, -75)
+screen.update() # Manually update the screen after drawing the umbrella
+
+
+#drawing towels on the beach
+def towel(x, y, color):
+   t.penup()
+   t.goto(x, y)
+   t.pendown()
+   t.setheading(0) # Face right to draw the towel
+   t.color(color)
+   t.begin_fill()
+   for _ in range(2):
+       t.forward(100)
+       t.left(90)
+       t.forward(50)
+       t.left(90)
+   t.end_fill()
+
+
+   #stripes in the towels
+   t.color("white")
+   t.pensize(3)
+   t.setheading(90) # Face up to draw stripes
+   for i in range(1, 5):
+       t.penup()
+       t.goto(x + i*20, y)
+       t.pendown()
+       t.forward(50)
+towel(-250, -200, "red")
+towel(100, -150, "lightblue")
+screen.update() # Manually update the screen after drawing the towels
+
+
+#making the trash
+trash_list = []
+total_trash = 10
+score = 0
+
+
+msg_writer = t.Turtle()
+msg_writer.hideturtle()
+msg_writer.penup()
+msg_writer.color("black")
+
+
+msg_writer.penup()
+msg_writer.goto(0,250)
+msg_writer.pendown()
+msg_writer.write(f"Use the arrow keys to move the turtle and collect the trash", align="center", font=("Arial", 24, "bold"))
+screen.ontimer(500)
+
+
+def create_trash():
+   for _ in range(total_trash):
+       trash = t.Turtle()
+       trash.shape("circle")
+       trash.shapesize(0.5, 0.5) # Make the trash smaller
+       trash.color("gray")
+       trash.penup()
+       x = random.randint(-370, 370)
+       y = random.randint(-250, -50) # Keep trash on the beach area
+       trash.goto(x, y)
+       trash_list.append(trash)
+
+
+def check_collision():
+   global score
+   for trash in trash_list:
+       if maze_runner.distance(trash) < 20: # Collision threshold
+           trash.hideturtle() #hiding trash
+           trash_list.remove(trash) #removing it from the list
+          
+           score += 1
+          
+           if len(trash_list) > 0:
+               msg_writer.goto(0, 250)
+               msg_writer.write(f"Trash Collected", align="center", font=("Arial", 24, "bold"))
+               screen.ontimer(msg_writer.clear, 1000) # Clear score after 2 seconds
+
+
+           else:
+               msg_writer.clear()
+               msg_writer.goto(0, 250)
+               msg_writer.color("blue")
+               msg_writer.write(("THANK YOU FOR CLEANING OUR BEACH! GREAT JOB!"), align="center", font=("Arial", 24, "bold"))
+               msg_writer.penup()
+               msg_writer.sety(msg_writer.ycor() - 40)  # move down 40 pixels
+               msg_writer.pendown()
+               msg_writer.write("SAVE THE TURTLES!", align="center", font=("Arial", 24, "bold"))
+           screen.update() # Manually update the screen after score change
+create_trash()
+
+
+# Cleanup Thingy
+maze_runner = t.Turtle()
+maze_runner.shape("turtle")
+maze_runner.shapesize(stretch_wid=1.5, stretch_len=1.5)
+maze_runner.color("green")
+maze_runner.penup()
+maze_runner.goto(-10, -100)
+
+
+# -- Movement Functions --
+def go_up():
+   maze_runner.setheading(90)
+   maze_runner.forward(20)
+   check_collision()
+   screen.update() # Manually update the screen after movement
+
+
+def go_down():
+   maze_runner.setheading(270)
+   maze_runner.forward(20)
+   check_collision()
+   screen.update() # Manually update the screen after movement
+
+
+def go_left():
+   maze_runner.setheading(180)
+   maze_runner.forward(20)
+   check_collision()
+   screen.update() # Manually update the screen after movement
+
+
+def go_right():
+   maze_runner.setheading(0)
+   maze_runner.forward(20)
+   check_collision()
+   screen.update() # Manually update the screen after movement
+
+
+# -- Listeners --
+screen.listen()
+screen.onkeypress(go_up, "Up")
+screen.onkeypress(go_down, "Down")
+screen.onkeypress(go_left, "Left")
+screen.onkeypress(go_right, "Right")
+
+
+# Use screen.mainloop() to keep the window open and listen for events
+screen.mainloop()
